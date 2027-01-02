@@ -56,6 +56,8 @@ class DotOverlay : public ofx::InteractPlugin<DotOverlay, Drag> {
 
   OfxStatus draw(ofx::Interact& interact, ofx::ActionArgs& args) override {
     const auto in = args.as<ofx::propsets::InteractActionDraw_InArgs>();
+    if (!in.soft().drawContext())
+      return kOfxStatReplyDefault;  // a V1 overlay that has to use OpenGL
     const OfxPointD centre = position(interact).getValueAtTime(in.time());
     const OfxPointD half = halfSize(in.pixelScale());
     const std::array<OfxPointD, 4> corners{{{centre.x - half.x, centre.y - half.y},
@@ -177,18 +179,23 @@ Dot dotAt(const ofx::ImageEffect& effect, OfxTime time) {
 }  // namespace
 
 OfxStatus DotPlugin::describe(ImageEffect& effect) {
-  effect.descriptor()
-      .setLabel("C++ Dot")
+  auto descriptor = effect.descriptor();
+  descriptor.setLabel("C++ Dot")
       .setGrouping("OFX Example (C++)")
       .setSupportedContexts(
           {kOfxImageEffectContextGenerator, kOfxImageEffectContextGeneral})
       .setSupportedPixelDepths({kOfxBitDepthByte, kOfxBitDepthShort, kOfxBitDepthFloat})
       .setRenderThreadSafety(kOfxImageEffectRenderFullySafe)
-      .setHostFrameThreading(false)
-      // The overlay draws with the Draw suite, from OFX 1.5. On an older host, soft()
-      // makes this do nothing, and the effect works without the overlay.
-      .soft()
-      .setOverlayInteractV2(DotOverlay::entryPoint(suites()));
+      .setHostFrameThreading(false);
+
+  // The overlay draws with the Draw suite, from OFX 1.5. On a host without the suite, the
+  // effect works, but has no overlay. V2 is the property for such an overlay, but a host
+  // may have the suite and only V1, which is otherwise for overlays that use OpenGL.
+  // soft() skips a property that the host doesn't have.
+  if (suites().has<OfxDrawSuiteV1>()) {
+    void* const overlay = DotOverlay::entryPoint(suites());
+    descriptor.soft().setOverlayInteractV2(overlay).setOverlayInteractV1(overlay);
+  }
   return kOfxStatOK;
 }
 
