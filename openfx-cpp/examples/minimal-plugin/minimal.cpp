@@ -53,8 +53,8 @@ class MinimalPlugin : public ofx::ImageEffectPlugin {
         .defineDouble("brightness")
         .setLabel("Brightness")
         .setDefaultValue(1.0)
-        .setMin(0.0)
-        .setMax(10.0);
+        .setRange(0.0, 10.0)
+        .setDisplayRange(0.0, 10.0);
     return kOfxStatOK;
   }
 

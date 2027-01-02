@@ -214,7 +214,9 @@ OfxStatus DotPlugin::describeInContext(ImageEffect& effect, std::string_view) {
       .setDoubleType(kOfxParamDoubleTypeX)
       .setDefaultCoordinateSystem(kOfxParamCoordinatesNormalised)
       .setDefaultValue(0.1)
-      .setMin(0);
+      // Only the default is a fraction: these are canonical, like the value itself.
+      .setMin(1)
+      .setDisplayRange(1, 1000);
   params.defineRGBA(kColourParam)
       .setLabel("Colour")
       .setHint("The colour of the dot")

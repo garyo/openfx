@@ -126,6 +126,7 @@ class ParamBehaviourPlugin : public ofx::ImageEffectPlugin {
     params.defineDouble("notAnimated")
         .setLabel("Not Animated")
         .setHint("Shouldn't accept keyframes")
+        .setDisplayRange(0, 1)
         .setAnimates(false);
 
     params.defineBoolean(kEnablerParam)
@@ -133,7 +134,9 @@ class ParamBehaviourPlugin : public ofx::ImageEffectPlugin {
         .setHint("Enables the next parameter")
         .setDefaultValue(true)
         .setAnimates(false);
-    params.defineDouble(kEnabledParam).setLabel("Enabled by Enabler");
+    params.defineDouble(kEnabledParam)
+        .setLabel("Enabled by Enabler")
+        .setDisplayRange(0, 1);
 
     params.definePushButton(kPushParam).setLabel("Push Me").setHint("Shows a message");
     params.definePushButton(kAnalyseParam)
@@ -141,7 +144,8 @@ class ParamBehaviourPlugin : public ofx::ImageEffectPlugin {
         .setHint("Sets a keyframe of Brightness for each frame of the source");
     params.defineDouble(kBrightnessParam)
         .setLabel("Brightness")
-        .setHint("The average brightness of the source, after Analyse");
+        .setHint("The average brightness of the source, after Analyse")
+        .setDisplayRange(0, 1);
     return kOfxStatOK;
   }
 
