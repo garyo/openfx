@@ -232,15 +232,19 @@ OfxStatus DotPlugin::getClipPreferences(ImageEffect&, ActionArgs& out) {
 }
 
 // The dot has no pixels outside the square around it, so the host doesn't have to render
-// the rest of the frame.
+// the rest of the frame. A margin of one pixel makes the edge of the image transparent,
+// for hosts that repeat the edge pixels outside it.
 OfxStatus DotPlugin::getRegionOfDefinition(ImageEffect& effect, ActionArgs& in,
                                            ActionArgs& out) {
-  const OfxTime time =
-      in.as<ofx::propsets::ImageEffectActionGetRegionOfDefinition_InArgs>().time();
-  const Dot dot = dotAt(effect, time);
+  const auto args = in.as<ofx::propsets::ImageEffectActionGetRegionOfDefinition_InArgs>();
+  const Dot dot = dotAt(effect, args.time());
+  const OfxPointD pixel =
+      openfx::toCanonical(OfxPointD{1, 1}, args.renderScale(),
+                          effect.clip(kOfxImageEffectOutputClipName).pixelAspectRatio());
+  const OfxPointD half{dot.radius + pixel.x, dot.radius + pixel.y};
   out.as<ofx::propsets::ImageEffectActionGetRegionOfDefinition_OutArgs>()
-      .setRegionOfDefinition({dot.centre.x - dot.radius, dot.centre.y - dot.radius,
-                              dot.centre.x + dot.radius, dot.centre.y + dot.radius});
+      .setRegionOfDefinition({dot.centre.x - half.x, dot.centre.y - half.y,
+                              dot.centre.x + half.x, dot.centre.y + half.y});
   return kOfxStatOK;
 }
 
